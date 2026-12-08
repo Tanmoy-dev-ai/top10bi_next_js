@@ -1,0 +1,199 @@
+"use client";
+
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
+
+const CartContext = createContext(null);
+
+const CART_STORAGE_KEY = "exclusive-cart";
+const CART_TOTAL_STORAGE_KEY = "exclusive-cart-total";
+const CART_DISCOUNT_STORAGE_KEY = "exclusive-cart-discount";
+const ORDERS_STORAGE_KEY = "exclusive-orders";
+
+const getStoredCart = () => {
+  try {
+    const saved = localStorage.getItem(CART_STORAGE_KEY);
+    const parsed = saved ? JSON.parse(saved) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+const getStoredDiscount = () => {
+  try {
+    const discount = Number(localStorage.getItem(CART_DISCOUNT_STORAGE_KEY));
+    return discount >= 0 && discount <= 1 ? discount : 0;
+  } catch {
+    return 0;
+  }
+};
+
+const getStoredCartTotal = () => {
+  try {
+    const saved = localStorage.getItem(CART_TOTAL_STORAGE_KEY);
+    const parsed = saved ? JSON.parse(saved) : null;
+    return Array.isArray(parsed) ? parsed : getStoredCart();
+  } catch {
+    return getStoredCart();
+  }
+};
+
+const getStoredOrders = () => {
+  try {
+    const saved = localStorage.getItem(ORDERS_STORAGE_KEY);
+    const parsed = saved ? JSON.parse(saved) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+export function CartProvider({ children }) {
+  const [cartItems, setCartItems] = useState([]);
+  const [cartTotalItems, setCartTotalItems] = useState([]);
+  const [cartDiscount, setCartDiscountState] = useState(0);
+  const [completedOrders, setCompletedOrders] = useState([]);
+
+  useEffect(() => {
+    // This intentional client-side hydration keeps the initial server render stable.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCartItems(getStoredCart());
+    setCartTotalItems(getStoredCartTotal());
+    setCartDiscountState(getStoredDiscount());
+    setCompletedOrders(getStoredOrders());
+  }, []);
+
+  const saveCart = (itemsOrUpdater) => {
+    setCartItems((currentItems) => {
+      const nextItems =
+        typeof itemsOrUpdater === "function"
+          ? itemsOrUpdater(currentItems)
+          : itemsOrUpdater;
+
+      try {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(nextItems));
+      } catch {}
+
+      return nextItems;
+    });
+  };
+
+  const addToCart = (product, quantity = 1) => {
+    const safeQuantity = Math.max(1, Number(quantity) || 1);
+
+    saveCart((items) =>
+      items.some((item) => item.name === product.name)
+        ? items.map((item) =>
+            item.name === product.name
+              ? { ...item, quantity: item.quantity + safeQuantity }
+              : item,
+          )
+        : [...items, { ...product, quantity: safeQuantity }],
+    );
+  };
+
+  const updateCart = (items) => {
+    const updatedItems = items.filter((item) => item.quantity > 0);
+
+    saveCart(updatedItems);
+    setCartTotalItems(updatedItems);
+
+    try {
+      localStorage.setItem(
+        CART_TOTAL_STORAGE_KEY,
+        JSON.stringify(updatedItems),
+      );
+    } catch {}
+  };
+
+  const removeFromCart = (name) => {
+    const remainingItems = cartItems.filter((item) => item.name !== name);
+
+    saveCart(remainingItems);
+
+    if (remainingItems.length === 0) {
+      setCartTotalItems([]);
+
+      try {
+        localStorage.setItem(CART_TOTAL_STORAGE_KEY, "[]");
+      } catch {}
+    }
+  };
+
+  const clearCart = () => {
+    setCartItems([]);
+    setCartTotalItems([]);
+
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, "[]");
+      localStorage.setItem(CART_TOTAL_STORAGE_KEY, "[]");
+    } catch {}
+  };
+
+  const completeOrder = ({ items, discount = 0, total, billingDetails }) => {
+    const order = {
+      id: `order-${Date.now()}`,
+      placedAt: new Date().toISOString(),
+      items: items.map((item) => ({ ...item })),
+      discount,
+      total,
+      billingDetails,
+    };
+
+    setCompletedOrders((currentOrders) => {
+      const nextOrders = [order, ...currentOrders];
+
+      try {
+        localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(nextOrders));
+      } catch {}
+
+      return nextOrders;
+    });
+    clearCart();
+  };
+
+  const setCartDiscount = (discount) => {
+    const safeDiscount = discount >= 0 && discount <= 1 ? discount : 0;
+
+    setCartDiscountState(safeDiscount);
+
+    try {
+      localStorage.setItem(CART_DISCOUNT_STORAGE_KEY, String(safeDiscount));
+    } catch {}
+  };
+
+  const itemCount = useMemo(
+    () => cartItems.reduce((total, item) => total + item.quantity, 0),
+    [cartItems],
+  );
+
+  return (
+    <CartContext.Provider
+      value={{
+        cartItems,
+        cartTotalItems,
+        completedOrders,
+        itemCount,
+        cartDiscount,
+        setCartDiscount,
+        addToCart,
+        updateCart,
+        removeFromCart,
+        clearCart,
+        completeOrder,
+      }}
+    >
+      {children}
+    </CartContext.Provider>
+  );
+}
+
+export function useCart() {
+  const cart = useContext(CartContext);
+
+  if (!cart) {
+    throw new Error("useCart must be used inside CartProvider");
+  }
+
+  return cart;
+}

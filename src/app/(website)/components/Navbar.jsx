@@ -1,0 +1,407 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter, usePathname } from "next/navigation";
+
+import addToCartIcon from "@assets/Addtocart.png";
+import wishlistIcon from "@assets/Wishlist.png";
+import userIcon from "@assets/user.png";
+
+import { useCart } from "@/app/(website)/Context/CardContext";
+import { useWishlist } from "@/app/(website)/Context/WishlistContext";
+import { products } from "@/app/(website)/Data/Products";
+
+const languages = ["English", "Bengali", "Hindi"];
+
+export default function Navbar() {
+  const { itemCount } = useCart();
+  const { wishlistCount } = useWishlist();
+
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isLanguageMenuOpen, setIsLanguageMenuOpen] = useState(false);
+  const [selectedLanguage, setSelectedLanguage] = useState("English");
+  const [isNearTop, setIsNearTop] = useState(true);
+  const [isNavVisible, setIsNavVisible] = useState(true);
+
+  const languageMenuRef = useRef(null);
+  const lastScrollY = useRef(0);
+
+  const matchingProducts = searchQuery.trim()
+    ? products
+        .filter((product) =>
+          product.name.toLowerCase().includes(searchQuery.trim().toLowerCase()),
+        )
+        .slice(0, 4)
+    : [];
+
+  useEffect(() => {
+    const closeLanguageMenu = (event) => {
+      if (!languageMenuRef.current?.contains(event.target)) {
+        setIsLanguageMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsLanguageMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", closeLanguageMenu);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("mousedown", closeLanguageMenu);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
+  const submitSearch = (event) => {
+    event.preventDefault();
+
+    const query = searchQuery.trim();
+
+    if (query) {
+      router.push(`/search?q=${encodeURIComponent(query)}`);
+    }
+  };
+
+  const openSearchResult = (productName) => {
+    router.push(`/search?q=${encodeURIComponent(productName)}`);
+    setSearchQuery("");
+  };
+
+  useEffect(() => {
+    const topLockPosition = 80;
+    const scrollTolerance = 6;
+
+    const updateNavbar = () => {
+      const currentScrollY = window.scrollY;
+
+      if (currentScrollY <= topLockPosition) {
+        setIsNearTop(true);
+        setIsNavVisible(true);
+      } else {
+        setIsNearTop(false);
+
+        if (currentScrollY > lastScrollY.current + scrollTolerance) {
+          setIsNavVisible(false);
+        } else if (currentScrollY < lastScrollY.current - scrollTolerance) {
+          setIsNavVisible(true);
+        }
+      }
+
+      lastScrollY.current = currentScrollY;
+    };
+
+    updateNavbar();
+    window.addEventListener("scroll", updateNavbar, { passive: true });
+
+    return () => window.removeEventListener("scroll", updateNavbar);
+  }, []);
+
+  const navLinkClass = (href, exact = false) => {
+    const isActive = exact
+      ? pathname === href
+      : pathname === href || pathname.startsWith(`${href}/`);
+
+    return `border-b ${
+      isActive ? "border-black" : "border-transparent hover:border-black"
+    }`;
+  };
+
+  return (
+    <div className="sticky top-0 z-50">
+      <header
+        className={`relative z-[60] flex h-7 items-center overflow-visible bg-black font-sans text-[9px] text-white transition-[transform,opacity] duration-300 ${
+          isNearTop
+            ? "translate-y-0 opacity-100"
+            : "-translate-y-full opacity-0"
+        }`}
+      >
+        <div className="container relative flex h-full items-center">
+          <p className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap">
+            Summer Sale For All Swim Suits And Free Express Delivery - OFF 50%!{" "}
+            <Link
+              href="/"
+              className="font-semibold text-white underline underline-offset-2"
+            >
+              ShopNow
+            </Link>
+          </p>
+
+          <div
+            ref={languageMenuRef}
+            className="relative ml-auto translate-x-0.5"
+          >
+            <button
+              type="button"
+              className="flex items-center whitespace-nowrap"
+              aria-expanded={isLanguageMenuOpen}
+              aria-haspopup="listbox"
+              aria-label="Choose language"
+              onClick={() => setIsLanguageMenuOpen((open) => !open)}
+            >
+              {selectedLanguage}
+              <svg
+                aria-hidden="true"
+                className={`h-3 w-3 transition-transform ${isLanguageMenuOpen ? "rotate-180" : ""}`}
+                viewBox="0 0 12 12"
+                fill="none"
+              >
+                <path
+                  d="m3.5 4.75 2.5 2.5 2.5-2.5"
+                  stroke="currentColor"
+                  strokeWidth="1.2"
+                />
+              </svg>
+            </button>
+
+            {isLanguageMenuOpen && (
+              <ul
+                className="absolute right-0 top-full z-[100] mt-1 min-w-20 overflow-hidden rounded bg-white py-1 text-black shadow-lg"
+                role="listbox"
+                aria-label="Languages"
+              >
+                {languages.map((language) => (
+                  <li key={language}>
+                    <button
+                      type="button"
+                      className={`block w-full px-3 py-1 text-left hover:bg-gray-100 ${
+                        selectedLanguage === language ? "font-semibold" : ""
+                      }`}
+                      role="option"
+                      aria-selected={selectedLanguage === language}
+                      onClick={() => {
+                        setSelectedLanguage(language);
+                        setIsLanguageMenuOpen(false);
+                      }}
+                    >
+                      {language}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <nav
+        className={`border-b border-black/20 bg-white transition-transform duration-300 ease-out ${
+          isNearTop
+            ? "translate-y-0"
+            : isNavVisible
+              ? "-translate-y-7"
+              : "-translate-y-[calc(100%+1.75rem)]"
+        }`}
+        aria-label="Main navigation"
+      >
+        <div className="container flex items-center justify-between gap-6 pt-6 pb-2.5">
+          <Link
+            href="/"
+            className="mr-auto font-montserrat text-xl font-bold tracking-[0.03em] text-black sm:mr-12"
+          >
+            Exclusive
+          </Link>
+
+          <div className="hidden items-center gap-10 font-poppins text-[11px] text-black md:flex">
+            <Link href="/" className={navLinkClass("/", true)}>
+              Home
+            </Link>
+            <Link href="/contact" className={navLinkClass("/contact")}>
+              Contact
+            </Link>
+            <Link href="/about" className={navLinkClass("/about")}>
+              About
+            </Link>
+            <Link
+              href="/Signup"
+              className="border-b border-transparent hover:border-black"
+            >
+              Sign Up
+            </Link>
+          </div>
+
+          <div className="flex items-center gap-3 sm:gap-5">
+            <form
+              onSubmit={submitSearch}
+              className="relative hidden h-9 w-52 items-center rounded-[4px] gap-2 bg-[#f5f5f5] px-3 lg:flex"
+            >
+              <span className="sr-only">Search products</span>
+
+              <input
+                type="search"
+                placeholder="What are you looking for?"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                className="min-w-0 flex-1 bg-transparent font-poppins text-[10px] text-black outline-none placeholder:text-black/60"
+              />
+
+              <button
+                type="submit"
+                aria-label="Search"
+                className="shrink-0 text-black hover:text-[#db4444]"
+              >
+                <svg
+                  aria-hidden="true"
+                  className="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                >
+                  <circle cx="11" cy="11" r="6.5" />
+                  <path d="m16 16 4.25 4.25" />
+                </svg>
+              </button>
+
+              {matchingProducts.length > 0 && (
+                <div
+                  className="absolute top-[calc(100%+8px)] right-0 z-30 w-80 overflow-hidden rounded border border-[#e5e5e5] bg-white py-2 shadow-lg"
+                  role="listbox"
+                  aria-label="Matching products"
+                >
+                  {matchingProducts.map((product) => (
+                    <button
+                      key={product.name}
+                      type="button"
+                      onClick={() => openSearchResult(product.name)}
+                      className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-[#f5f5f5]"
+                    >
+                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded bg-[#f5f5f5] p-1">
+                        <img
+                          src={product.image.src ?? product.image}
+                          alt=""
+                          className="h-full w-full object-contain"
+                        />
+                      </span>
+
+                      <span className="min-w-0">
+                        <span className="block truncate font-poppins text-xs font-medium text-black">
+                          {product.name}
+                        </span>
+                        <span className="mt-1 flex gap-2 font-poppins text-[11px] font-medium">
+                          <span className="text-[#db4444]">
+                            ${product.price}
+                          </span>
+                          {product.oldPrice && (
+                            <span className="text-[#7d8184] line-through">
+                              ${product.oldPrice}
+                            </span>
+                          )}
+                        </span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </form>
+
+            <Link
+              href="/wishlist"
+              aria-label={`Wishlist, ${wishlistCount} items`}
+              className="relative shrink-0"
+            >
+              <img
+                src={wishlistIcon.src}
+                alt=""
+                className="h-5 w-5 object-contain"
+              />
+              {wishlistCount > 0 && (
+                <span className="absolute -top-2 -right-2 grid h-4 min-w-4 place-items-center rounded-full bg-[#db4444] px-1 text-[9px] font-semibold text-white">
+                  {wishlistCount > 99 ? "99+" : wishlistCount}
+                </span>
+              )}
+            </Link>
+
+            <Link
+              href="/cart"
+              aria-label={`Shopping cart, ${itemCount} items`}
+              className="relative shrink-0"
+            >
+              <img
+                src={addToCartIcon.src}
+                alt=""
+                className="h-5 w-5 object-contain"
+              />
+              {itemCount > 0 && (
+                <span className="absolute -top-2 -right-2 grid h-4 min-w-4 place-items-center rounded-full bg-[#db4444] px-1 text-[9px] font-semibold text-white">
+                  {itemCount > 99 ? "99+" : itemCount}
+                </span>
+              )}
+            </Link>
+
+            <div className="group relative shrink-0 before:absolute before:top-full before:right-0 before:h-3 before:w-44">
+              <button
+                type="button"
+                aria-label="Open account menu"
+                aria-haspopup="menu"
+                className="grid h-7 w-7 place-items-center rounded-full transition-colors duration-150 group-hover:bg-[#db4444] group-focus-within:bg-[#db4444]"
+              >
+                <img
+                  src={userIcon.src}
+                  alt=""
+                  className="h-5 w-5 object-contain transition-[filter] duration-150 group-hover:invert group-focus-within:invert"
+                />
+              </button>
+
+              <div
+                role="menu"
+                aria-label="Account menu"
+                className="invisible absolute right-0 top-[calc(100%+10px)] z-50 w-44 translate-y-1 rounded bg-black/90 p-2 text-white opacity-0 shadow-xl transition-all duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100"
+              >
+                <Link
+                  href="/myaccount"
+                  role="menuitem"
+                  className="block rounded px-3 py-2 font-poppins text-[10px] hover:bg-white/10"
+                >
+                  Manage My Account
+                </Link>
+                <Link
+                  href="/myorders"
+                  role="menuitem"
+                  className="block rounded px-3 py-2 font-poppins text-[10px] hover:bg-white/10"
+                >
+                  My Order
+                </Link>
+                <Link
+                  href="/returns"
+                  role="menuitem"
+                  className="block rounded px-3 py-2 font-poppins text-[10px] hover:bg-white/10"
+                >
+                  My Returns
+                </Link>
+                <Link
+                  href="/cancellations"
+                  role="menuitem"
+                  className="block rounded px-3 py-2 font-poppins text-[10px] hover:bg-white/10"
+                >
+                  My Cancellations
+                </Link>
+                <Link
+                  href="/reviews"
+                  role="menuitem"
+                  className="block rounded px-3 py-2 font-poppins text-[10px] hover:bg-white/10"
+                >
+                  My Reviews
+                </Link>
+                <Link
+                  href="/logout"
+                  role="menuitem"
+                  className="block rounded px-3 py-2 font-poppins text-[10px] hover:bg-white/10"
+                >
+                  Logout
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </div>
+  );
+}
