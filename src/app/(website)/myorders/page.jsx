@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCart } from "../Context/CardContext";
 import AccountSidebar from "../components/AccountSidebar";
 
 const money = (amount) => `$${Number(amount || 0).toFixed(2)}`;
 
 export default function MyOrdersPage() {
-  const { completedOrders } = useCart();
+  const { completedOrders, cancelOrder, orderAgain } = useCart();
+  const router = useRouter();
 
   return (
     <main className="container flex-1 py-10 sm:py-14 lg:py-20">
@@ -106,6 +108,26 @@ export default function MyOrdersPage() {
                         </span>
                       </div>
                     ))}
+                  </div>
+
+                  <div className="flex flex-wrap justify-end gap-3 border-t border-black/10 px-5 py-4">
+                    <button
+                      type="button"
+                      onClick={() => cancelOrder(order.id)}
+                      className="rounded-[4px] border border-[#db4444] px-5 py-2.5 font-poppins text-xs font-medium text-[#db4444] transition hover:bg-[#db4444] hover:text-white"
+                    >
+                      Cancel Order
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        orderAgain(order.items);
+                        router.push("/cart");
+                      }}
+                      className="rounded-[4px] bg-[#db4444] px-5 py-2.5 font-poppins text-xs font-medium text-white transition hover:bg-[#bc3030]"
+                    >
+                      Order Again
+                    </button>
                   </div>
                 </section>
               ))}

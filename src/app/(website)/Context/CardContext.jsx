@@ -9,6 +9,7 @@ const CART_TOTAL_STORAGE_KEY = "exclusive-cart-total";
 const CART_DISCOUNT_STORAGE_KEY = "exclusive-cart-discount";
 const ORDERS_STORAGE_KEY = "exclusive-orders";
 const LAST_ORDER_STORAGE_KEY = "exclusive-last-order";
+const CANCELLED_ORDERS_STORAGE_KEY = "exclusive-cancelled-orders";
 
 const getStoredCart = () => {
   try {
@@ -49,11 +50,22 @@ const getStoredOrders = () => {
   }
 };
 
+const getStoredCancelledOrders = () => {
+  try {
+    const saved = localStorage.getItem(CANCELLED_ORDERS_STORAGE_KEY);
+    const parsed = saved ? JSON.parse(saved) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
 export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState([]);
   const [cartTotalItems, setCartTotalItems] = useState([]);
   const [cartDiscount, setCartDiscountState] = useState(0);
   const [completedOrders, setCompletedOrders] = useState([]);
+  const [cancelledOrders, setCancelledOrders] = useState([]);
 
   useEffect(() => {
     // This intentional client-side hydration keeps the initial server render stable.
@@ -62,6 +74,7 @@ export function CartProvider({ children }) {
     setCartTotalItems(getStoredCartTotal());
     setCartDiscountState(getStoredDiscount());
     setCompletedOrders(getStoredOrders());
+    setCancelledOrders(getStoredCancelledOrders());
   }, []);
 
   const saveCart = (itemsOrUpdater) => {
@@ -154,6 +167,59 @@ export function CartProvider({ children }) {
     clearCart();
   };
 
+  const cancelOrder = (orderId) => {
+    setCompletedOrders((currentOrders) => {
+      const orderToCancel = currentOrders.find((order) => order.id === orderId);
+
+      if (!orderToCancel) return currentOrders;
+
+      const remainingOrders = currentOrders.filter(
+        (order) => order.id !== orderId,
+      );
+      const cancelledOrder = {
+        ...orderToCancel,
+        cancelledAt: new Date().toISOString(),
+      };
+
+      setCancelledOrders((currentCancelledOrders) => {
+        const nextCancelledOrders = [cancelledOrder, ...currentCancelledOrders];
+
+        try {
+          localStorage.setItem(
+            CANCELLED_ORDERS_STORAGE_KEY,
+            JSON.stringify(nextCancelledOrders),
+          );
+          localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(remainingOrders));
+        } catch {}
+
+        return nextCancelledOrders;
+      });
+
+      return remainingOrders;
+    });
+  };
+
+  const orderAgain = (orderItems) => {
+    const nextItems = [...cartItems];
+
+    orderItems.forEach((item) => {
+      const existingItem = nextItems.find((cartItem) => cartItem.name === item.name);
+
+      if (existingItem) {
+        existingItem.quantity += item.quantity;
+      } else {
+        nextItems.push({ ...item });
+      }
+    });
+
+    saveCart(nextItems);
+    setCartTotalItems(nextItems);
+
+    try {
+      localStorage.setItem(CART_TOTAL_STORAGE_KEY, JSON.stringify(nextItems));
+    } catch {}
+  };
+
   const setCartDiscount = (discount) => {
     const safeDiscount = discount >= 0 && discount <= 1 ? discount : 0;
 
@@ -175,6 +241,7 @@ export function CartProvider({ children }) {
         cartItems,
         cartTotalItems,
         completedOrders,
+        cancelledOrders,
         itemCount,
         cartDiscount,
         setCartDiscount,
@@ -183,6 +250,8 @@ export function CartProvider({ children }) {
         removeFromCart,
         clearCart,
         completeOrder,
+        cancelOrder,
+        orderAgain,
       }}
     >
       {children}
