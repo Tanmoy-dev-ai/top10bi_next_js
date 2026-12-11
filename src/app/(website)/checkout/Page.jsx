@@ -68,8 +68,9 @@ const Checkout = () => {
       discount: cartDiscount,
       total,
       billingDetails,
+      paymentMethod,
     });
-    router.push("/myorders");
+    router.push("/order-is-confirmed");
   };
 
   if (cartItems.length === 0) {

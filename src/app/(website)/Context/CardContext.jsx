@@ -8,6 +8,7 @@ const CART_STORAGE_KEY = "exclusive-cart";
 const CART_TOTAL_STORAGE_KEY = "exclusive-cart-total";
 const CART_DISCOUNT_STORAGE_KEY = "exclusive-cart-discount";
 const ORDERS_STORAGE_KEY = "exclusive-orders";
+const LAST_ORDER_STORAGE_KEY = "exclusive-last-order";
 
 const getStoredCart = () => {
   try {
@@ -145,6 +146,7 @@ export function CartProvider({ children }) {
 
       try {
         localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(nextOrders));
+        localStorage.setItem(LAST_ORDER_STORAGE_KEY, JSON.stringify(order));
       } catch {}
 
       return nextOrders;
