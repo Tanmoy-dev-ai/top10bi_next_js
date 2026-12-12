@@ -54,7 +54,19 @@ const getStoredCancelledOrders = () => {
   try {
     const saved = localStorage.getItem(CANCELLED_ORDERS_STORAGE_KEY);
     const parsed = saved ? JSON.parse(saved) : [];
-    return Array.isArray(parsed) ? parsed : [];
+
+    if (!Array.isArray(parsed)) return [];
+
+    const seen = new Set();
+
+    return parsed.filter((order) => {
+      const key = order.id ?? JSON.stringify(order);
+
+      if (seen.has(key)) return false;
+
+      seen.add(key);
+      return true;
+    });
   } catch {
     return [];
   }
@@ -168,34 +180,71 @@ export function CartProvider({ children }) {
   };
 
   const cancelOrder = (orderId) => {
-    setCompletedOrders((currentOrders) => {
-      const orderToCancel = currentOrders.find((order) => order.id === orderId);
+    const orderToCancel = completedOrders.find((order) => order.id === orderId);
 
-      if (!orderToCancel) return currentOrders;
+    if (!orderToCancel) return;
 
-      const remainingOrders = currentOrders.filter(
-        (order) => order.id !== orderId,
+    const remainingOrders = completedOrders.filter(
+      (order) => order.id !== orderId,
+    );
+    const cancelledOrder = {
+      ...orderToCancel,
+      cancelledAt: new Date().toISOString(),
+    };
+
+    setCompletedOrders(remainingOrders);
+    setCancelledOrders((currentCancelledOrders) => {
+      if (currentCancelledOrders.some((order) => order.id === orderId)) {
+        return currentCancelledOrders;
+      }
+
+      const nextCancelledOrders = [cancelledOrder, ...currentCancelledOrders];
+
+      try {
+        localStorage.setItem(
+          CANCELLED_ORDERS_STORAGE_KEY,
+          JSON.stringify(nextCancelledOrders),
+        );
+      } catch {}
+
+      return nextCancelledOrders;
+    });
+
+    try {
+      localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(remainingOrders));
+    } catch {}
+  };
+
+  const clearCancelledOrders = () => {
+    // Clear both the in-memory list and the persisted history. Removing the
+    // key prevents an old serialized list from being restored after reload.
+    setCancelledOrders(() => []);
+
+    try {
+      localStorage.removeItem(CANCELLED_ORDERS_STORAGE_KEY);
+    } catch {}
+  };
+
+  const deleteCancelledOrder = (orderId, cancelledAt, orderIndex) => {
+    setCancelledOrders((currentOrders) => {
+      const nextOrders = currentOrders.filter(
+        (order, index) =>
+          index !== orderIndex &&
+          !(order.id === orderId && order.cancelledAt === cancelledAt),
       );
-      const cancelledOrder = {
-        ...orderToCancel,
-        cancelledAt: new Date().toISOString(),
-      };
 
-      setCancelledOrders((currentCancelledOrders) => {
-        const nextCancelledOrders = [cancelledOrder, ...currentCancelledOrders];
-
-        try {
+      try {
+        if (nextOrders.length === 0) {
+          localStorage.removeItem(CANCELLED_ORDERS_STORAGE_KEY);
+        } else {
           localStorage.setItem(
             CANCELLED_ORDERS_STORAGE_KEY,
-            JSON.stringify(nextCancelledOrders),
+            JSON.stringify(nextOrders),
           );
-          localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(remainingOrders));
-        } catch {}
+        }
+      } catch {}
 
-        return nextCancelledOrders;
-      });
-
-      return remainingOrders;
+      return nextOrders;
     });
   };
 
@@ -251,6 +300,8 @@ export function CartProvider({ children }) {
         clearCart,
         completeOrder,
         cancelOrder,
+        clearCancelledOrders,
+        deleteCancelledOrder,
         orderAgain,
       }}
     >

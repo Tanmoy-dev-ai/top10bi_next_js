@@ -8,7 +8,12 @@ import { useCart } from "../Context/CardContext";
 const money = (amount) => `$${Number(amount || 0).toFixed(2)}`;
 
 export default function CancellationsPage() {
-  const { cancelledOrders, orderAgain } = useCart();
+  const {
+    cancelledOrders,
+    clearCancelledOrders,
+    deleteCancelledOrder,
+    orderAgain,
+  } = useCart();
   const router = useRouter();
 
   return (
@@ -25,9 +30,19 @@ export default function CancellationsPage() {
         <AccountSidebar />
         <section>
           <p className="font-poppins text-xs text-[#db4444]">Cancellations</p>
-          <h1 className="mt-2 font-poppins text-2xl font-medium text-black sm:text-3xl">
-            My Cancellations
-          </h1>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
+            <h1 className="font-poppins text-2xl font-medium text-black sm:text-3xl">
+              My Cancellations
+            </h1>
+            <button
+              type="button"
+              onClick={clearCancelledOrders}
+              disabled={cancelledOrders.length === 0}
+              className="rounded-[4px] border border-[#db4444] px-4 py-2 font-poppins text-xs font-medium text-[#db4444] transition hover:bg-[#db4444] hover:text-white disabled:cursor-not-allowed disabled:border-black/20 disabled:text-black/35 disabled:hover:bg-transparent disabled:hover:text-black/35"
+            >
+              Delete All
+            </button>
+          </div>
 
           {cancelledOrders.length === 0 ? (
             <div className="mt-8 rounded-[4px] border border-black/15 px-6 py-16 text-center">
@@ -40,8 +55,11 @@ export default function CancellationsPage() {
             </div>
           ) : (
             <div className="mt-8 space-y-6">
-              {cancelledOrders.map((order) => (
-                <section key={order.id} className="overflow-hidden rounded-[4px] border border-black/15">
+              {cancelledOrders.map((order, orderIndex) => (
+                <section
+                  key={`${order.id ?? "cancelled"}-${order.cancelledAt ?? orderIndex}`}
+                  className="overflow-hidden rounded-[4px] border border-black/15"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-3 bg-[#f5f5f5] px-5 py-4 font-poppins text-xs">
                     <div>
                       <h2 className="font-medium text-black">Cancelled Order</h2>
@@ -62,7 +80,22 @@ export default function CancellationsPage() {
                       </div>
                     ))}
                   </div>
-                  <div className="flex justify-end border-t border-black/10 px-5 py-4">
+                  <div className="flex flex-wrap justify-end gap-3 border-t border-black/10 px-5 py-4">
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        deleteCancelledOrder(
+                          order.id,
+                          order.cancelledAt,
+                          orderIndex,
+                        );
+                      }}
+                      className="rounded-[4px] border border-[#db4444] px-5 py-2.5 font-poppins text-xs font-medium text-[#db4444] transition hover:bg-[#db4444] hover:text-white"
+                    >
+                      Delete Order
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
