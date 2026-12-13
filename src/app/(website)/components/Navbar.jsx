@@ -125,11 +125,15 @@ export default function Navbar() {
         }`}
       >
         <div className="container relative flex h-full items-center">
-          <p className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap">
-            Summer Sale For All Swim Suits And Free Express Delivery - OFF 50%!{" "}
+          <p className="min-w-0 flex-1 text-center leading-tight sm:pr-4">
+            <span className="sm:hidden">Summer Sale - OFF 50%!</span>
+            <span className="hidden sm:inline">
+              Summer Sale For All Swim Suits And Free Express Delivery - OFF
+              50%!
+            </span>{" "}
             <Link
               href="/"
-              className="font-semibold text-white underline underline-offset-2"
+              className="font-semibold underline underline-offset-2"
             >
               ShopNow
             </Link>
@@ -432,8 +436,19 @@ export default function Navbar() {
               onChange={(event) => setSearchQuery(event.target.value)}
               className="min-w-0 flex-1 bg-transparent font-poppins text-xs text-black outline-none placeholder:text-black/60"
             />
-            <button type="submit" aria-label="Search" className="shrink-0 text-black">
-              <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <button
+              type="submit"
+              aria-label="Search"
+              className="shrink-0 text-black"
+            >
+              <svg
+                aria-hidden="true"
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              >
                 <circle cx="11" cy="11" r="6.5" />
                 <path d="m16 16 4.25 4.25" />
               </svg>
@@ -442,16 +457,32 @@ export default function Navbar() {
 
           {isMobileMenuOpen && (
             <div className="order-4 grid w-full gap-4 border-t border-black/10 pt-4 pb-1 md:hidden">
-              <Link href="/" className={navLinkClass("/", true)} onClick={() => setIsMobileMenuOpen(false)}>
+              <Link
+                href="/"
+                className={navLinkClass("/", true)}
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
                 Home
               </Link>
-              <Link href="/contact" className={navLinkClass("/contact")} onClick={() => setIsMobileMenuOpen(false)}>
+              <Link
+                href="/contact"
+                className={navLinkClass("/contact")}
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
                 Contact
               </Link>
-              <Link href="/about" className={navLinkClass("/about")} onClick={() => setIsMobileMenuOpen(false)}>
+              <Link
+                href="/about"
+                className={navLinkClass("/about")}
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
                 About
               </Link>
-              <Link href="/Signup" className="border-b border-transparent hover:border-black" onClick={() => setIsMobileMenuOpen(false)}>
+              <Link
+                href="/Signup"
+                className="border-b border-transparent hover:border-black"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
                 Sign Up
               </Link>
             </div>

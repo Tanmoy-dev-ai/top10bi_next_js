@@ -1,4 +1,5 @@
 import Productdealscard from "../Section for page component/Productdealscard";
+
 import gamepad from "@assets/Gamepad.png";
 import keyboard from "@assets/Keyboard.png";
 import monitor from "@assets/Monitor.png";
@@ -54,29 +55,36 @@ const ArrowIcon = ({ direction }) => (
 const Productdeals = () => {
   return (
     <section
-      className="container pt-10 pb-14 sm:pt-20 sm:pb-24"
+      className="container pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-20 lg:pb-24"
       aria-labelledby="flash-sales-title"
     >
-      <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
-        <div>
+      {/* Section Heading */}
+      <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
+        <div className="w-full">
+          {/* Today's Label */}
           <div className="flex items-center gap-3">
             <span
-              className="h-10 w-5 rounded-sm bg-[#db4444]"
+              className="h-8 w-4 rounded-sm bg-[#db4444] sm:h-10 sm:w-5"
               aria-hidden="true"
             />
-            <span className="text-xs font-semibold text-[#db4444]">
+
+            <span className="text-[11px] font-semibold text-[#db4444] sm:text-xs">
               Today&apos;s
             </span>
           </div>
-          <div className="mt-5 flex flex-wrap items-end gap-x-8 gap-y-5 sm:gap-x-12 md:gap-x-20">
+
+          {/* Title and Countdown */}
+          <div className="mt-4 flex flex-col items-start gap-4 min-[380px]:flex-row min-[380px]:items-end min-[380px]:gap-3 sm:mt-5 sm:gap-6 md:gap-10 lg:gap-20">
             <h2
               id="flash-sales-title"
-              className="font-inter text-[24px] leading-tight font-semibold tracking-[0.04em] text-black sm:text-[34px] sm:leading-none"
+              className="font-inter text-[23px] leading-tight font-semibold tracking-[0.02em] text-black sm:text-[30px] md:text-[34px]"
             >
               Flash Sales
             </h2>
+
+            {/* Countdown */}
             <div
-              className="flex items-end gap-1.5 sm:gap-3"
+              className="flex items-end gap-1.5 sm:gap-2.5 md:gap-3"
               aria-label="Sale ends in 3 days, 23 hours, 19 minutes and 56 seconds"
             >
               {[
@@ -85,17 +93,22 @@ const Productdeals = () => {
                 ["Minutes", "19"],
                 ["Seconds", "56"],
               ].map(([label, value], index) => (
-                <div key={label} className="flex items-end gap-2 sm:gap-3">
+                <div
+                  key={label}
+                  className="flex items-end gap-1.5 sm:gap-2 md:gap-3"
+                >
                   {index > 0 && (
-                    <span className="mb-0.5 text-xl font-bold leading-none text-[#e07575]">
+                    <span className="mb-0.5 text-lg font-bold leading-none text-[#e07575] sm:text-xl">
                       :
                     </span>
                   )}
-                  <div className="min-w-10 sm:min-w-0">
-                    <span className="block text-[9px] font-medium text-black">
+
+                  <div className="min-w-[34px] sm:min-w-0">
+                    <span className="block text-[8px] font-medium text-black sm:text-[9px]">
                       {label}
                     </span>
-                    <span className="font-inter block text-[22px] leading-7 font-bold tracking-[0.04em] text-black sm:text-[26px]">
+
+                    <span className="font-inter block text-[20px] leading-6 font-bold tracking-[0.02em] text-black sm:text-[24px] md:text-[26px]">
                       {value}
                     </span>
                   </div>
@@ -104,32 +117,39 @@ const Productdeals = () => {
             </div>
           </div>
         </div>
-        <div className="hidden shrink-0 gap-2 sm:flex">
+
+        {/* Navigation Arrows */}
+        <div className="flex shrink-0 gap-2 self-end sm:self-auto">
           <button
             type="button"
             aria-label="Previous products"
-            className="grid h-10 w-10 place-items-center rounded-full bg-[#f5f5f5] transition hover:bg-[#db4444] hover:text-white"
+            className="grid h-8 w-8 place-items-center rounded-full bg-[#f5f5f5] transition hover:bg-[#db4444] hover:text-white sm:h-10 sm:w-10"
           >
             <ArrowIcon direction="left" />
           </button>
+
           <button
             type="button"
             aria-label="Next products"
-            className="grid h-10 w-10 place-items-center rounded-full bg-[#f5f5f5] transition hover:bg-[#db4444] hover:text-white"
+            className="grid h-8 w-8 place-items-center rounded-full bg-[#f5f5f5] transition hover:bg-[#db4444] hover:text-white sm:h-10 sm:w-10"
           >
             <ArrowIcon direction="right" />
           </button>
         </div>
       </div>
-      <div className="mt-7 grid grid-cols-1 gap-4 min-[430px]:grid-cols-2 min-[430px]:gap-5 sm:mt-9 sm:grid-cols-2 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+
+      {/* Products Grid */}
+      <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-7 min-[480px]:gap-x-5 sm:mt-9 sm:gap-x-6 sm:gap-y-9 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
         {products.map((product) => (
           <Productdealscard key={product.name} product={product} />
         ))}
       </div>
-      <div className="mt-10 text-center">
+
+      {/* View All Products */}
+      <div className="mt-9 text-center sm:mt-12">
         <a
           href="/products"
-          className="inline-flex min-w-48 justify-center rounded-[4px] bg-[#db4444] px-7 py-3.5 text-xs font-medium text-white transition hover:bg-[#bc3030]"
+          className="inline-flex min-w-40 justify-center rounded-[4px] bg-[#db4444] px-6 py-3 text-[11px] font-medium text-white transition hover:bg-[#bc3030] sm:min-w-48 sm:px-7 sm:py-3.5 sm:text-xs"
         >
           View All Products
         </a>
