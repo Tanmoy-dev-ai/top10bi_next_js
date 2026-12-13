@@ -51,10 +51,10 @@ const ArrowIcon = ({ direction }) => (
 const Exploringproducts = () => {
   return (
     <section
-      className="container border-t border-[#e5e5e5] pt-14 pb-16 sm:pt-20 sm:pb-24"
+      className="container border-t border-[#e5e5e5] pt-10 pb-14 sm:pt-20 sm:pb-24"
       aria-labelledby="explore-products-title"
     >
-      <div className="flex items-end justify-between gap-5">
+      <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
         <div>
           <div className="flex items-center gap-3">
             <span
@@ -69,7 +69,7 @@ const Exploringproducts = () => {
 
           <h2
             id="explore-products-title"
-            className="mt-5 font-inter text-[28px] leading-none font-semibold tracking-[0.04em] text-black sm:text-[34px]"
+            className="mt-5 max-w-[18rem] font-inter text-[24px] leading-tight font-semibold tracking-[0.04em] text-black sm:max-w-none sm:text-[34px] sm:leading-none"
           >
             Explore Our Products
           </h2>
@@ -94,7 +94,7 @@ const Exploringproducts = () => {
         </div>
       </div>
 
-      <div className="mt-9 grid grid-cols-1 gap-6 min-[430px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="mt-7 grid grid-cols-1 gap-4 min-[430px]:grid-cols-2 min-[430px]:gap-5 sm:mt-9 sm:grid-cols-2 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
         {products.map((product) => (
           <Exploringproductscard key={product.name} product={product} />
         ))}

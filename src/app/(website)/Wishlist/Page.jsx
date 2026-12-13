@@ -109,7 +109,7 @@ const Wishlist = () => {
               : null;
             return (
               <article key={product.name} className="min-w-0">
-                <div className="group relative h-52 overflow-hidden rounded-[4px] bg-[#f5f5f5] px-4 py-3 sm:h-56">
+                <div className="group relative h-52 overflow-hidden rounded-[4px] bg-[#f5f5f5] px-3 py-3 min-[430px]:h-44 sm:h-56 sm:px-4">
                   {discount && (
                     <span className="absolute top-3 left-3 rounded-sm bg-[#db4444] px-2 py-1 text-[10px] font-medium text-white">
                       -{discount}%
@@ -131,7 +131,7 @@ const Wishlist = () => {
                   {isInCart ? (
                     <Link
                       href="/cart"
-                      className="absolute right-0 bottom-0 left-0 z-20 translate-y-full bg-black py-2.5 text-center text-xs font-medium text-white transition duration-200 group-hover:translate-y-0 focus:translate-y-0"
+                      className="absolute right-0 bottom-0 left-0 z-20 translate-y-full bg-black py-2.5 text-center text-xs font-medium text-white transition duration-200 group-hover:translate-y-0 focus:translate-y-0 max-sm:translate-y-0"
                     >
                       View Cart
                     </Link>
@@ -141,7 +141,7 @@ const Wishlist = () => {
                       onClick={() => {
                         addToCart(product);
                       }}
-                      className="absolute right-0 bottom-0 left-0 z-20 cursor-pointer translate-y-full bg-black py-2.5 text-xs font-medium text-white transition duration-200 group-hover:translate-y-0 focus:translate-y-0"
+                      className="absolute right-0 bottom-0 left-0 z-20 cursor-pointer translate-y-full bg-black py-2.5 text-xs font-medium text-white transition duration-200 group-hover:translate-y-0 focus:translate-y-0 max-sm:translate-y-0"
                     >
                       Add To Cart
                     </button>

@@ -26,6 +26,7 @@ export default function Navbar() {
   const [selectedLanguage, setSelectedLanguage] = useState("English");
   const [isNearTop, setIsNearTop] = useState(true);
   const [isNavVisible, setIsNavVisible] = useState(true);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const languageMenuRef = useRef(null);
   const lastScrollY = useRef(0);
@@ -201,10 +202,10 @@ export default function Navbar() {
         }`}
         aria-label="Main navigation"
       >
-        <div className="container flex items-center justify-between gap-6 pt-6 pb-2.5">
+        <div className="container flex flex-wrap items-center justify-between gap-4 pt-4 pb-3 sm:gap-6 sm:pt-6 sm:pb-2.5">
           <Link
             href="/"
-            className="mr-auto font-montserrat text-xl font-bold tracking-[0.03em] text-black sm:mr-12"
+            className="mr-auto font-montserrat text-lg font-bold tracking-[0.03em] text-black sm:mr-12 sm:text-xl"
           >
             Exclusive
           </Link>
@@ -399,7 +400,62 @@ export default function Navbar() {
                 </Link>
               </div>
             </div>
+
+            <button
+              type="button"
+              aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isMobileMenuOpen}
+              className="grid h-8 w-8 place-items-center rounded border border-black/15 text-black md:hidden"
+              onClick={() => setIsMobileMenuOpen((open) => !open)}
+            >
+              <span className="sr-only">Menu</span>
+              <span className="flex w-4 flex-col gap-1">
+                <span className="h-px w-full bg-current" />
+                <span className="h-px w-full bg-current" />
+                <span className="h-px w-full bg-current" />
+              </span>
+            </button>
           </div>
+
+          <form
+            onSubmit={submitSearch}
+            className="relative order-3 flex h-10 w-full items-center gap-2 rounded-[4px] bg-[#f5f5f5] px-3 md:hidden"
+          >
+            <label htmlFor="mobile-product-search" className="sr-only">
+              Search products
+            </label>
+            <input
+              id="mobile-product-search"
+              type="search"
+              placeholder="What are you looking for?"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              className="min-w-0 flex-1 bg-transparent font-poppins text-xs text-black outline-none placeholder:text-black/60"
+            />
+            <button type="submit" aria-label="Search" className="shrink-0 text-black">
+              <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="m16 16 4.25 4.25" />
+              </svg>
+            </button>
+          </form>
+
+          {isMobileMenuOpen && (
+            <div className="order-4 grid w-full gap-4 border-t border-black/10 pt-4 pb-1 md:hidden">
+              <Link href="/" className={navLinkClass("/", true)} onClick={() => setIsMobileMenuOpen(false)}>
+                Home
+              </Link>
+              <Link href="/contact" className={navLinkClass("/contact")} onClick={() => setIsMobileMenuOpen(false)}>
+                Contact
+              </Link>
+              <Link href="/about" className={navLinkClass("/about")} onClick={() => setIsMobileMenuOpen(false)}>
+                About
+              </Link>
+              <Link href="/Signup" className="border-b border-transparent hover:border-black" onClick={() => setIsMobileMenuOpen(false)}>
+                Sign Up
+              </Link>
+            </div>
+          )}
         </div>
       </nav>
     </div>

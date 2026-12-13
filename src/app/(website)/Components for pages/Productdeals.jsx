@@ -54,10 +54,10 @@ const ArrowIcon = ({ direction }) => (
 const Productdeals = () => {
   return (
     <section
-      className="container pt-14 pb-16 sm:pt-20 sm:pb-24"
+      className="container pt-10 pb-14 sm:pt-20 sm:pb-24"
       aria-labelledby="flash-sales-title"
     >
-      <div className="flex items-end justify-between gap-5">
+      <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
         <div>
           <div className="flex items-center gap-3">
             <span
@@ -71,12 +71,12 @@ const Productdeals = () => {
           <div className="mt-5 flex flex-wrap items-end gap-x-20 gap-y-5">
             <h2
               id="flash-sales-title"
-              className="font-inter text-[28px] leading-none font-semibold tracking-[0.04em] text-black sm:text-[34px]"
+              className="font-inter text-[24px] leading-tight font-semibold tracking-[0.04em] text-black sm:text-[34px] sm:leading-none"
             >
               Flash Sales
             </h2>
             <div
-              className="flex items-end gap-2 sm:gap-3"
+              className="flex items-end gap-1.5 sm:gap-3"
               aria-label="Sale ends in 3 days, 23 hours, 19 minutes and 56 seconds"
             >
               {[
@@ -91,11 +91,11 @@ const Productdeals = () => {
                       :
                     </span>
                   )}
-                  <div>
+                  <div className="min-w-10 sm:min-w-0">
                     <span className="block text-[9px] font-medium text-black">
                       {label}
                     </span>
-                    <span className="font-inter block text-[26px] leading-7 font-bold tracking-[0.04em] text-black">
+                    <span className="font-inter block text-[22px] leading-7 font-bold tracking-[0.04em] text-black sm:text-[26px]">
                       {value}
                     </span>
                   </div>
@@ -121,7 +121,7 @@ const Productdeals = () => {
           </button>
         </div>
       </div>
-      <div className="mt-9 grid grid-cols-1 gap-6 min-[430px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="mt-7 grid grid-cols-1 gap-4 min-[430px]:grid-cols-2 min-[430px]:gap-5 sm:mt-9 sm:grid-cols-2 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
         {products.map((product) => (
           <Productdealscard key={product.name} product={product} />
         ))}
