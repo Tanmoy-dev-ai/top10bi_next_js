@@ -85,3 +85,11 @@
     @apply font-poppins text-[11px] leading-normal font-light text-[#ffffff];
   }
 }
+
+@utility scrollbar-hide {
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  scrollbar-width: none;
+}
