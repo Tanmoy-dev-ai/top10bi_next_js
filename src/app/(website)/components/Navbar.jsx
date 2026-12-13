@@ -1,4 +1,3 @@
-```jsx
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -87,12 +86,12 @@ export default function Navbar() {
     const query = searchQuery.trim();
 
     if (query) {
-      router.push(`/search?q=${encodeURIComponent(query)}`);
+      router.push("/search?q=" + encodeURIComponent(query));
     }
   };
 
   const openSearchResult = (productName) => {
-    router.push(`/search?q=${encodeURIComponent(productName)}`);
+    router.push("/search?q=" + encodeURIComponent(productName));
     setSearchQuery("");
   };
 
