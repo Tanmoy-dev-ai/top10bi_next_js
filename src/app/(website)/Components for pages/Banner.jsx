@@ -51,8 +51,8 @@ const Banner = () => {
           </nav>
         </aside>
 
-        <div className="relative mt-7 min-h-64 flex-1 overflow-hidden bg-black px-7 py-9 sm:mt-10 sm:min-h-80 sm:px-12 sm:py-13">
-          <div className="relative z-10 max-w-[15rem] sm:max-w-[20rem]">
+        <div className="relative mt-6 min-h-[300px] flex-1 overflow-hidden bg-black px-5 py-8 sm:mt-10 sm:min-h-80 sm:px-12 sm:py-13">
+          <div className="relative z-10 max-w-[12rem] sm:max-w-[20rem]">
             <div className="flex items-center gap-4">
               <Image
                 src={appleLogo}
@@ -63,7 +63,7 @@ const Banner = () => {
               <p className="text-[11px] text-white">iPhone 14 Series</p>
             </div>
 
-            <h1 className="mt-5 text-3xl leading-tight font-semibold tracking-[0.02em] text-white sm:text-[42px]">
+            <h1 className="mt-5 text-[30px] leading-tight font-semibold tracking-[0.02em] text-white sm:text-[42px]">
               Up to 10% off Voucher
             </h1>
 
@@ -90,7 +90,7 @@ const Banner = () => {
           <Image
             src={mobileImage}
             alt="Purple iPhone 14"
-            className="absolute right-0 bottom-0 h-full max-w-[58%] object-contain object-right"
+            className="absolute right-0 bottom-0 h-full max-w-[48%] object-contain object-right sm:max-w-[58%]"
           />
 
           <div

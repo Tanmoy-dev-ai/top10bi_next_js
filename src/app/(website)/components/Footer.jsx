@@ -25,7 +25,7 @@ const ArrowIcon = () => (
 const Footer = () => {
   return (
     <footer className="mt-16 bg-black text-white">
-      <div className="container grid grid-cols-1 gap-9 py-12 sm:grid-cols-2 lg:grid-cols-[1.45fr_1.25fr_1fr_0.9fr_1.15fr] lg:gap-7">
+      <div className="container grid grid-cols-1 gap-8 py-12 sm:grid-cols-2 sm:gap-9 md:grid-cols-2 md:gap-10 lg:grid-cols-[1.45fr_1.25fr_1fr_0.9fr_1.15fr] lg:gap-7">
         {/* Subscribe */}
         <section>
           <Link

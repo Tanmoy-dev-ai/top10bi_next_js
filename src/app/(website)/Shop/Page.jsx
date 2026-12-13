@@ -152,7 +152,7 @@ const Shop = () => {
         <span className="mx-3">/</span>
         <span className="text-black">Shop</span>
       </nav>
-      <div className="mt-8 flex items-center justify-between gap-4">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-poppins text-xl font-semibold text-black sm:text-2xl">
           Shop
         </h1>
@@ -178,7 +178,7 @@ const Shop = () => {
           <h2 className="font-poppins text-sm font-semibold text-black">
             Shop by Category
           </h2>
-          <ul className="mt-3 space-y-2 text-xs text-black">
+          <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-black sm:grid-cols-3 lg:block lg:space-y-2">
             {categories.map((category) => (
               <li key={category}>
                 <button
@@ -190,7 +190,7 @@ const Shop = () => {
               </li>
             ))}
           </ul>
-          <div className="mt-8">
+          <div className="mt-8 sm:max-w-sm lg:max-w-none">
             <h2 className="font-poppins text-sm font-semibold text-black">
               Shop by Color
             </h2>
@@ -220,7 +220,7 @@ const Shop = () => {
               <Shopcard key={`${product.name}-${index}`} product={product} />
             ))}
           </div>
-          <div className="mt-12 flex items-center justify-between">
+          <div className="mt-12 flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => goToPage(Math.max(1, page - 1))}

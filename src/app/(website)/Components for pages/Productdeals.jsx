@@ -68,7 +68,7 @@ const Productdeals = () => {
               Today&apos;s
             </span>
           </div>
-          <div className="mt-5 flex flex-wrap items-end gap-x-20 gap-y-5">
+          <div className="mt-5 flex flex-wrap items-end gap-x-8 gap-y-5 sm:gap-x-12 md:gap-x-20">
             <h2
               id="flash-sales-title"
               className="font-inter text-[24px] leading-tight font-semibold tracking-[0.04em] text-black sm:text-[34px] sm:leading-none"
