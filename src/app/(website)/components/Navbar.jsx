@@ -1,3 +1,4 @@
+```jsx
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -56,6 +57,7 @@ export default function Navbar() {
         .slice(0, 4)
     : [];
 
+  // Close language menu
   useEffect(() => {
     const closeLanguageMenu = (event) => {
       if (!languageMenuRef.current?.contains(event.target)) {
@@ -78,6 +80,7 @@ export default function Navbar() {
     };
   }, []);
 
+  // Search submit
   const submitSearch = (event) => {
     event.preventDefault();
 
@@ -93,6 +96,7 @@ export default function Navbar() {
     setSearchQuery("");
   };
 
+  // Navbar scroll behavior
   useEffect(() => {
     const topLockPosition = 80;
     const scrollTolerance = 6;
@@ -122,6 +126,7 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", updateNavbar);
   }, []);
 
+  // Active navigation link
   const navLinkClass = (href, exact = false) => {
     const isActive = exact
       ? pathname === href
@@ -134,6 +139,7 @@ export default function Navbar() {
 
   return (
     <div className="sticky top-0 z-50">
+      {/* Top Header */}
       <header
         className={`relative z-[60] flex h-7 items-center overflow-visible bg-black font-sans text-[9px] text-white transition-[transform,opacity] duration-300 ${
           isNearTop
@@ -156,6 +162,7 @@ export default function Navbar() {
             </Link>
           </p>
 
+          {/* Language Selector */}
           <div
             ref={languageMenuRef}
             className="relative ml-auto translate-x-0.5"
@@ -171,7 +178,9 @@ export default function Navbar() {
               {selectedLanguage}
               <svg
                 aria-hidden="true"
-                className={`h-3 w-3 transition-transform ${isLanguageMenuOpen ? "rotate-180" : ""}`}
+                className={`h-3 w-3 transition-transform ${
+                  isLanguageMenuOpen ? "rotate-180" : ""
+                }`}
                 viewBox="0 0 12 12"
                 fill="none"
               >
@@ -213,6 +222,7 @@ export default function Navbar() {
         </div>
       </header>
 
+      {/* Main Navbar */}
       <nav
         className={`border-b border-black/20 bg-white transition-transform duration-300 ease-out ${
           isNearTop
@@ -224,6 +234,7 @@ export default function Navbar() {
         aria-label="Main navigation"
       >
         <div className="container flex flex-wrap items-center justify-between gap-4 pt-4 pb-3 sm:gap-6 sm:pt-6 sm:pb-2.5">
+          {/* Logo */}
           <Link
             href="/"
             className="mr-auto font-montserrat text-lg font-bold tracking-[0.03em] text-black sm:mr-12 sm:text-xl"
@@ -231,16 +242,20 @@ export default function Navbar() {
             Exclusive
           </Link>
 
+          {/* Desktop Navigation Links */}
           <div className="hidden items-center gap-10 font-poppins text-[11px] text-black md:flex">
             <Link href="/" className={navLinkClass("/", true)}>
               Home
             </Link>
+
             <Link href="/contact" className={navLinkClass("/contact")}>
               Contact
             </Link>
+
             <Link href="/about" className={navLinkClass("/about")}>
               About
             </Link>
+
             <Link
               href="/Signup"
               className="border-b border-transparent hover:border-black"
@@ -249,10 +264,12 @@ export default function Navbar() {
             </Link>
           </div>
 
+          {/* Navbar Icons */}
           <div className="flex items-center gap-3 sm:gap-5">
+            {/* Desktop Search */}
             <form
               onSubmit={submitSearch}
-              className="relative hidden h-9 w-52 items-center rounded-[4px] gap-2 bg-[#f5f5f5] px-3 lg:flex"
+              className="relative hidden h-9 w-52 items-center gap-2 rounded-[4px] bg-[#f5f5f5] px-3 lg:flex"
             >
               <span className="sr-only">Search products</span>
 
@@ -307,10 +324,12 @@ export default function Navbar() {
                         <span className="block truncate font-poppins text-xs font-medium text-black">
                           {product.name}
                         </span>
+
                         <span className="mt-1 flex gap-2 font-poppins text-[11px] font-medium">
                           <span className="text-[#db4444]">
                             ${product.price}
                           </span>
+
                           {product.oldPrice && (
                             <span className="text-[#7d8184] line-through">
                               ${product.oldPrice}
@@ -324,6 +343,7 @@ export default function Navbar() {
               )}
             </form>
 
+            {/* Wishlist */}
             <Link
               href="/wishlist"
               aria-label={`Wishlist, ${wishlistCount} items`}
@@ -334,6 +354,7 @@ export default function Navbar() {
                 alt=""
                 className="h-5 w-5 object-contain"
               />
+
               {wishlistCount > 0 && (
                 <span className="absolute -top-2 -right-2 grid h-4 min-w-4 place-items-center rounded-full bg-[#db4444] px-1 text-[9px] font-semibold text-white">
                   {wishlistCount > 99 ? "99+" : wishlistCount}
@@ -341,6 +362,7 @@ export default function Navbar() {
               )}
             </Link>
 
+            {/* Cart */}
             <Link
               href="/cart"
               aria-label={`Shopping cart, ${itemCount} items`}
@@ -351,6 +373,7 @@ export default function Navbar() {
                 alt=""
                 className="h-5 w-5 object-contain"
               />
+
               {itemCount > 0 && (
                 <span className="absolute -top-2 -right-2 grid h-4 min-w-4 place-items-center rounded-full bg-[#db4444] px-1 text-[9px] font-semibold text-white">
                   {itemCount > 99 ? "99+" : itemCount}
@@ -358,7 +381,8 @@ export default function Navbar() {
               )}
             </Link>
 
-            <div className="group relative shrink-0 before:absolute before:top-full before:right-0 before:h-3 before:w-44">
+            {/* Compact User Account Menu */}
+            <div className="group relative shrink-0 before:absolute before:top-full before:right-0 before:h-2 before:w-36">
               <button
                 type="button"
                 aria-label="Open account menu"
@@ -375,23 +399,24 @@ export default function Navbar() {
               <div
                 role="menu"
                 aria-label="Account menu"
-                className="invisible absolute right-0 top-[calc(100%+10px)] z-50 w-[min(455px,calc(100vw-2rem))] translate-y-1 rounded-[3px] bg-[linear-gradient(115deg,#563d5b_0%,#0d0a0f_100%)] px-6 py-5 text-white opacity-0 shadow-xl transition-all duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 sm:px-9 sm:py-6"
+                className="invisible absolute right-0 top-[calc(100%+6px)] z-50 w-48 translate-y-1 rounded-md bg-[linear-gradient(115deg,#563d5b_0%,#0d0a0f_100%)] px-3 py-2 text-white opacity-0 shadow-lg transition-all duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 sm:w-52"
               >
-                <div className="grid gap-2 sm:gap-3">
+                <div className="grid gap-1">
                   {accountMenuItems.map(({ label, href, icon }) => (
                     <Link
                       key={label}
                       href={href}
                       role="menuitem"
-                      className="flex min-h-12 items-center gap-5 rounded px-2 py-2 font-poppins text-lg leading-none transition-colors hover:bg-white/10 sm:gap-7 sm:text-[26px]"
+                      className="flex min-h-9 items-center gap-3 rounded px-2 py-1.5 font-poppins text-xs transition-colors hover:bg-white/10 sm:text-sm"
                     >
-                      <span className="grid h-10 w-10 shrink-0 place-items-center sm:h-11 sm:w-11">
+                      <span className="grid h-5 w-5 shrink-0 place-items-center">
                         <img
                           src={icon.src}
                           alt=""
                           className="max-h-full max-w-full object-contain"
                         />
                       </span>
+
                       <span>{label}</span>
                     </Link>
                   ))}
@@ -399,6 +424,7 @@ export default function Navbar() {
               </div>
             </div>
 
+            {/* Mobile Menu Button */}
             <button
               type="button"
               aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
@@ -407,6 +433,7 @@ export default function Navbar() {
               onClick={() => setIsMobileMenuOpen((open) => !open)}
             >
               <span className="sr-only">Menu</span>
+
               <span className="flex w-4 flex-col gap-1">
                 <span className="h-px w-full bg-current" />
                 <span className="h-px w-full bg-current" />
@@ -415,6 +442,7 @@ export default function Navbar() {
             </button>
           </div>
 
+          {/* Mobile Search */}
           <form
             onSubmit={submitSearch}
             className="relative order-3 flex h-10 w-full items-center gap-2 rounded-[4px] bg-[#f5f5f5] px-3 md:hidden"
@@ -422,6 +450,7 @@ export default function Navbar() {
             <label htmlFor="mobile-product-search" className="sr-only">
               Search products
             </label>
+
             <input
               id="mobile-product-search"
               type="search"
@@ -430,6 +459,7 @@ export default function Navbar() {
               onChange={(event) => setSearchQuery(event.target.value)}
               className="min-w-0 flex-1 bg-transparent font-poppins text-xs text-black outline-none placeholder:text-black/60"
             />
+
             <button
               type="submit"
               aria-label="Search"
@@ -449,6 +479,7 @@ export default function Navbar() {
             </button>
           </form>
 
+          {/* Mobile Navigation Links */}
           {isMobileMenuOpen && (
             <div className="order-4 grid w-full gap-4 border-t border-black/10 pt-4 pb-1 md:hidden">
               <Link
@@ -458,6 +489,7 @@ export default function Navbar() {
               >
                 Home
               </Link>
+
               <Link
                 href="/contact"
                 className={navLinkClass("/contact")}
@@ -465,6 +497,7 @@ export default function Navbar() {
               >
                 Contact
               </Link>
+
               <Link
                 href="/about"
                 className={navLinkClass("/about")}
@@ -472,6 +505,7 @@ export default function Navbar() {
               >
                 About
               </Link>
+
               <Link
                 href="/Signup"
                 className="border-b border-transparent hover:border-black"
