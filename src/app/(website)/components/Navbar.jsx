@@ -7,12 +7,29 @@ import { useRouter, usePathname } from "next/navigation";
 import addToCartIcon from "@assets/Addtocart.png";
 import wishlistIcon from "@assets/Wishlist.png";
 import userIcon from "@assets/user.png";
+import accountMenuIcon from "@assets/user_icon_my_account.png";
+import orderMenuIcon from "@assets/icon_shop.png";
+import cancellationMenuIcon from "@assets/icon-cancel.png";
+import reviewsMenuIcon from "@assets/Icon-Reviews.png";
+import logoutMenuIcon from "@assets/Icon-logout.png";
 
 import { useCart } from "@/app/(website)/Context/CardContext";
 import { useWishlist } from "@/app/(website)/Context/WishlistContext";
 import { products } from "@/app/(website)/Data/Products";
 
 const languages = ["English", "Bengali", "Hindi"];
+
+const accountMenuItems = [
+  { label: "Manage My Account", href: "/myaccount", icon: accountMenuIcon },
+  { label: "My Order", href: "/myorders", icon: orderMenuIcon },
+  {
+    label: "My Cancellations",
+    href: "/cancellations",
+    icon: cancellationMenuIcon,
+  },
+  { label: "My Reviews", href: "/reviews", icon: reviewsMenuIcon },
+  { label: "Logout", href: "/logout", icon: logoutMenuIcon },
+];
 
 export default function Navbar() {
   const { itemCount } = useCart();
@@ -358,50 +375,27 @@ export default function Navbar() {
               <div
                 role="menu"
                 aria-label="Account menu"
-                className="invisible absolute right-0 top-[calc(100%+10px)] z-50 w-44 translate-y-1 rounded bg-black/90 p-2 text-white opacity-0 shadow-xl transition-all duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100"
+                className="invisible absolute right-0 top-[calc(100%+10px)] z-50 w-[min(455px,calc(100vw-2rem))] translate-y-1 rounded-[3px] bg-[linear-gradient(115deg,#563d5b_0%,#0d0a0f_100%)] px-6 py-5 text-white opacity-0 shadow-xl transition-all duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 sm:px-9 sm:py-6"
               >
-                <Link
-                  href="/myaccount"
-                  role="menuitem"
-                  className="block rounded px-3 py-2 font-poppins text-[10px] hover:bg-white/10"
-                >
-                  Manage My Account
-                </Link>
-                <Link
-                  href="/myorders"
-                  role="menuitem"
-                  className="block rounded px-3 py-2 font-poppins text-[10px] hover:bg-white/10"
-                >
-                  My Order
-                </Link>
-                <Link
-                  href="/returns"
-                  role="menuitem"
-                  className="block rounded px-3 py-2 font-poppins text-[10px] hover:bg-white/10"
-                >
-                  My Returns
-                </Link>
-                <Link
-                  href="/cancellations"
-                  role="menuitem"
-                  className="block rounded px-3 py-2 font-poppins text-[10px] hover:bg-white/10"
-                >
-                  My Cancellations
-                </Link>
-                <Link
-                  href="/reviews"
-                  role="menuitem"
-                  className="block rounded px-3 py-2 font-poppins text-[10px] hover:bg-white/10"
-                >
-                  My Reviews
-                </Link>
-                <Link
-                  href="/logout"
-                  role="menuitem"
-                  className="block rounded px-3 py-2 font-poppins text-[10px] hover:bg-white/10"
-                >
-                  Logout
-                </Link>
+                <div className="grid gap-2 sm:gap-3">
+                  {accountMenuItems.map(({ label, href, icon }) => (
+                    <Link
+                      key={label}
+                      href={href}
+                      role="menuitem"
+                      className="flex min-h-12 items-center gap-5 rounded px-2 py-2 font-poppins text-lg leading-none transition-colors hover:bg-white/10 sm:gap-7 sm:text-[26px]"
+                    >
+                      <span className="grid h-10 w-10 shrink-0 place-items-center sm:h-11 sm:w-11">
+                        <img
+                          src={icon.src}
+                          alt=""
+                          className="max-h-full max-w-full object-contain"
+                        />
+                      </span>
+                      <span>{label}</span>
+                    </Link>
+                  ))}
+                </div>
               </div>
             </div>
 
